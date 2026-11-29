@@ -3,3 +3,5 @@
 .env
 catalog
 catalog.exe
+docs/*.webm
+docs/*.png

@@ -16,6 +16,12 @@ Open [the local catalog](http://127.0.0.1:8080). The database is migrated on sta
 
 Use `docker compose down` to stop the demo. The database volume survives shutdown.
 
+## Hosted portfolio demo
+
+The repository includes a Render Blueprint for a public review deployment. It runs the Go catalog and Python worker under one small process supervisor, with a Render PostgreSQL database. This is a portfolio configuration; local development and CI still run the catalog and worker as separate services.
+
+Render's free web service sleeps after 15 minutes without a request and takes about a minute to wake. Its free PostgreSQL database expires 30 days after creation. The public demo therefore uses synthetic data and is not a production service. See [deployment details](docs/deploy.md) and the [Render free-plan limits](https://render.com/docs/free).
+
 ## Try the demo
 
 1. Open the catalog and save a search for Wola, 2 rooms, up to 700,000 PLN.
@@ -55,7 +61,7 @@ The feeds are documented by their [JSON](cmd/catalog/fixtures/a-new.json) and [C
 
 The [usability test plan](docs/usability-test-plan.md) defines how to evaluate the demo with people outside the project and how to record the results without collecting unnecessary personal data.
 
-The next validation gate is tracked in this repository's issue tracker: test with independent users and confirm an authorized feed before building a live adapter.
+The next validation gate is tracked in [issue #1](https://github.com/dzwoniar/agregator-nieruchomosci-portfolio/issues/1): test with independent users and confirm an authorized feed before building a live adapter.
 
 ## Checks
 

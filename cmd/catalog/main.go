@@ -52,7 +52,11 @@ func run(ctx context.Context) error {
 
 	address := os.Getenv("HTTP_ADDR")
 	if address == "" {
-		address = ":8080"
+		port := os.Getenv("PORT")
+		if port == "" {
+			port = "8080"
+		}
+		address = ":" + port
 	}
 	server := &http.Server{
 		Addr:              address,

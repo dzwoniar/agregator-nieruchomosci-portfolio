@@ -1,0 +1,19 @@
+FROM golang:1.25.12-alpine AS catalog-build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY cmd ./cmd
+RUN CGO_ENABLED=0 go build -trimpath -o /out/catalog ./cmd/catalog
+
+FROM python:3.14-slim
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+WORKDIR /app
+COPY worker/requirements.txt ./worker/requirements.txt
+RUN pip install --no-cache-dir -r ./worker/requirements.txt
+COPY worker/worker.py ./worker/worker.py
+COPY scripts/render_supervisor.py ./scripts/render_supervisor.py
+COPY --from=catalog-build /out/catalog /usr/local/bin/catalog
+USER 65532:65532
+EXPOSE 10000
+ENTRYPOINT ["python", "-u", "/app/scripts/render_supervisor.py"]

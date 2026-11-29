@@ -16,6 +16,8 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
       - name: Check Go formatting, vet and tests
         run: docker build --target test .
+      - name: Build the one-instance Render portfolio image
+        run: docker build --file Dockerfile.render --tag property-catalog-render .
       - name: Start catalog with a fresh database
         run: docker compose up --build --wait --wait-timeout 60
       - name: Verify database-backed catalog
