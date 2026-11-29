@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alerty o mieszkaniach</title>
+  <link rel="stylesheet" href="/static/catalog.css">
+</head>
+<body>
+  <main class="catalog">
+    <p><a href="/">Wróć do katalogu</a></p>
+    <p class="context">Dane demonstracyjne</p>
+    <h1>Alerty o mieszkaniach</h1>
+    <section class="publications" aria-label="Powiadomienia">
+      {{if .Items}}
+      <ul>
+        {{range .Items}}
+        <li data-alert-id="{{.ID}}">
+          <div>
+            <strong>{{if .Read}}Odczytany{{else}}Nowe mieszkanie{{end}} · {{price .PriceGrosz}}</strong>
+            <p>Pasujące wyszukiwania:</p>
+            <ul>{{range .Names}}<li>{{.}}</li>{{end}}</ul>
+          </div>
+          <form method="post" action="/alerty/{{.ID}}/otworz">
+            <input type="hidden" name="csrf" value="{{$.CSRF}}">
+            <button type="submit">Otwórz kartę</button>
+          </form>
+        </li>
+        {{end}}
+      </ul>
+      {{else}}
+      <p>Brak alertów. Zapisz wyszukiwanie w katalogu, by zobaczyć dopasowania z kolejnych importów.</p>
+      {{end}}
+    </section>
+  </main>
+</body>
+</html>

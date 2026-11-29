@@ -1,0 +1,3 @@
+reference;revision;operation;district;price_grosz;area_m2;rooms;street_code;building_id;unit_id
+B-501;1;upsert;WOLA;67500000;50,40;2;DEMO;10;7
+B-502;1;upsert;WOLA;71000000;50,40;2;DEMO;10;8

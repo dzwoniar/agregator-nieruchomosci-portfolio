@@ -1,0 +1,6 @@
+/.env
+/catalog
+/catalog.exe
+__pycache__/
+/.qa/
+/demo-media/

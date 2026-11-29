@@ -1,0 +1,27 @@
+{{define "demo-panel"}}
+<section class="search-panel" id="demo-panel" data-demo-step="{{.Step}}" aria-labelledby="demo-heading">
+  <div class="search-actions">
+    <h2 id="demo-heading">Import demonstracyjny</h2>
+    <a href="/alerty" data-unread="{{.Unread}}">Alerty ({{.Unread}})</a>
+  </div>
+  <p>Ukończono {{.Step}} z {{.Total}} paczek.</p>
+  {{if .Done}}
+    <p role="status">Wszystkie paczki przetworzone.</p>
+  {{else}}
+    <p>{{.Label}}</p>
+    {{if or (eq .Status "pending") (eq .Status "processing")}}
+    <p role="status">Import w toku…</p>
+    <a href="/">Sprawdź wynik</a>
+    {{else if and (eq .Status "failed") (not .CanRetry)}}
+    <p role="status">Import nie powiódł się. Dotychczasowe wyniki są dostępne.</p>
+    {{else}}
+    <form method="post" action="/demo/import">
+      <input type="hidden" name="csrf" value="{{.CSRF}}">
+      <input type="hidden" name="step" value="{{.Step}}">
+      <button type="submit">{{if .CanRetry}}Ponów import{{else}}Importuj następną paczkę{{end}}</button>
+      <a href="/">Odśwież katalog</a>
+    </form>
+    {{end}}
+  {{end}}
+</section>
+{{end}}

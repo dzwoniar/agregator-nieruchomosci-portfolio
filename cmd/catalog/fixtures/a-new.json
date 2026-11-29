@@ -1,0 +1,14 @@
+{
+  "listings": [
+    {
+      "id": "A-201", "version": 1, "action": "upsert",
+      "district": "Wola", "pln": 680000, "area_m2": "48.00", "rooms": 2,
+      "street": "ul. Demo", "building": "12", "unit": "2"
+    },
+    {
+      "id": "A-202", "version": 1, "action": "upsert",
+      "district": "Wola", "pln": 700001, "area_m2": "49", "rooms": 2,
+      "street": "ul. Demo", "building": "14", "unit": "4"
+    }
+  ]
+}

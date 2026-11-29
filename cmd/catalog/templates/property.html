@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mieszkanie · Warszawa, {{.Selected.District}}</title>
+  <link rel="stylesheet" href="/static/catalog.css">
+</head>
+<body>
+  <main class="catalog">
+    <p><a href="/">Wróć do katalogu</a></p>
+    <header>
+      <p class="context">Dane demonstracyjne</p>
+      <h1>Warszawa, {{.Selected.District}}</h1>
+      {{if eq .ActiveCount 0}}<p class="market">Archiwum · wszystkie publikacje wycofane</p>{{else}}
+      <p class="market">Sprzedaż · Rynek wtórny</p>{{end}}
+    </header>
+
+    <section class="property" aria-labelledby="property-price">
+      <h2 id="property-price">{{if .ActiveCount}}Najniższa aktywna cena{{else}}Ostatnia znana cena (najniższa ze źródeł){{end}}</h2>
+      <p class="price">{{price .Selected.PriceGrosz}}</p>
+      <dl class="facts">
+        <div><dt>Powierzchnia</dt><dd>{{area .Selected.AreaCM2}}</dd></div>
+        <div><dt>Liczba pokoi</dt><dd>{{.Selected.Rooms}}</dd></div>
+        {{if ge .ActiveCount 2}}<div><dt>Różnica aktywnych cen</dt><dd>{{price .PriceGap}}</dd></div>{{end}}
+      </dl>
+    </section>
+
+    <section class="publications" aria-labelledby="sources">
+      <h2 id="sources">Publikacje</h2>
+      <ul>
+        {{range .Publications}}
+        <li>
+          <div>
+            <a href="/publikacje/{{.SourceID}}/{{.ExternalID}}">{{.SourceID}} · {{.ExternalID}}</a>
+            <p>{{if .Active}}Aktywna{{else}}Wycofana{{end}}</p>
+            {{if .PreviousPrice}}<p>Ostatnia zmiana: {{price .PreviousPrice}} → {{price .PriceGrosz}} · {{.PriceChangedAt}}</p>{{end}}
+          </div>
+          <strong>{{price .PriceGrosz}}</strong>
+        </li>
+        {{end}}
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

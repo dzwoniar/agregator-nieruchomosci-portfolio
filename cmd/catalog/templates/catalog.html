@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Katalog mieszkań w Warszawie</title>
+  <link rel="stylesheet" href="/static/catalog.css">
+  <script src="/static/demo.js" defer></script>
+</head>
+<body>
+  <main class="catalog">
+    <header class="catalog-header">
+      <p class="context">Dane demonstracyjne</p>
+      <h1>Mieszkania w Warszawie</h1>
+      <p class="market">Sprzedaż · Rynek wtórny</p>
+    </header>
+    {{if .Session.Expired}}
+    <p role="status">Poprzednia sesja wygasła. Rozpoczęto nową sesję demo.</p>
+    {{end}}
+    {{template "demo-panel" .Demo}}
+
+    <section class="search-panel" aria-labelledby="filters-heading">
+      {{if .Edit}}
+      <h2 id="filters-heading">Edytuj wyszukiwanie</h2>
+      <form method="post" action="/wyszukiwania/{{.Edit.ID}}">
+        <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+        <label>Nazwa wyszukiwania <input name="name" required maxlength="60" value="{{.Edit.Name}}"></label>
+        {{template "filter-fields" .}}
+        <div class="search-actions">
+          <button type="submit">Zapisz zmiany</button>
+          <a href="{{.Filters.URL ""}}">Anuluj</a>
+        </div>
+      </form>
+      {{else}}
+      <h2 id="filters-heading">Filtry</h2>
+      <form method="get" action="/">
+        {{template "filter-fields" .}}
+        <div class="search-actions">
+          <button type="submit">Pokaż mieszkania</button>
+          {{if .Filters.Enabled}}<a href="/">Wyczyść filtry</a>{{end}}
+        </div>
+      </form>
+      {{end}}
+    </section>
+
+    <section class="search-panel" aria-labelledby="saved-heading">
+      <h2 id="saved-heading">Zapisane wyszukiwania</h2>
+      {{if .Saved}}
+      <ul class="saved-searches">
+        {{range .Saved}}
+        <li data-search-id="{{.ID}}">
+          <a href="{{.Filters.URL ""}}">{{.Name}}</a>
+          <a href="/?edit={{.ID}}" aria-label="Edytuj wyszukiwanie {{.Name}}">Edytuj</a>
+          <form method="post" action="/wyszukiwania/{{.ID}}/usun">
+            <input type="hidden" name="csrf" value="{{$.Session.CSRF}}">
+            <button class="link-button" type="submit" aria-label="Usuń wyszukiwanie {{.Name}}">Usuń</button>
+          </form>
+        </li>
+        {{end}}
+      </ul>
+      {{end}}
+      {{if and (not .Edit) (lt (len .Saved) .Limit)}}
+      <form class="save-search" method="post" action="/wyszukiwania">
+        <input type="hidden" name="csrf" value="{{.Session.CSRF}}">
+        <input type="hidden" name="district" value="{{.Filters.District}}">
+        <input type="hidden" name="max_price" value="{{if .Filters.MaxPricePLN}}{{.Filters.MaxPricePLN}}{{end}}">
+        <input type="hidden" name="rooms" value="{{if .Filters.Rooms}}{{.Filters.Rooms}}{{end}}">
+        <label>Nazwa wyszukiwania <input name="name" required maxlength="60"></label>
+        <button type="submit">Zapisz bieżące filtry</button>
+      </form>
+      {{else if ge (len .Saved) .Limit}}
+      <p>Masz trzy zapisane wyszukiwania. Usuń jedno, aby dodać nowe.</p>
+      {{end}}
+    </section>
+
+    <section class="search-results" aria-labelledby="results-heading">
+    <h2 id="results-heading">Wyniki</h2>
+    {{range .Properties}}
+    <article class="property" data-property-id="{{.ID}}">
+      <div class="location">
+        <h2><a href="/mieszkania/{{.ID}}">Warszawa, {{.District}}</a></h2>
+        <p>Publikacje: {{.Sources}}</p>
+      </div>
+      <p class="price">{{price .PriceGrosz}}</p>
+      <dl class="facts">
+        <div><dt>Powierzchnia</dt><dd>{{area .AreaCM2}}</dd></div>
+        <div><dt>Liczba pokoi</dt><dd>{{.Rooms}}</dd></div>
+      </dl>
+    </article>
+    {{else}}
+    {{if .Filters.Enabled}}<p>Brak mieszkań spełniających te kryteria. <a href="/">Wyczyść filtry</a></p>
+    {{else}}<p>W katalogu nie ma jeszcze mieszkań.</p>{{end}}
+    {{end}}
+    {{if .NextURL}}<a class="next-page" rel="next" href="{{.NextURL}}">Następna strona</a>{{end}}
+    </section>
+  </main>
+</body>
+</html>
+
+{{define "filter-fields"}}
+<div class="filter-fields">
+  <label>Dzielnica
+    <select name="district">
+      <option value="">Wszystkie</option>
+      {{range .Districts}}
+      <option value="{{.}}"{{if eq . $.Filters.District}} selected{{end}}>{{.}}</option>
+      {{end}}
+    </select>
+  </label>
+  <label>Budżet do (zł)
+    <input name="max_price" inputmode="numeric" type="number" min="1" step="1" value="{{if .Filters.MaxPricePLN}}{{.Filters.MaxPricePLN}}{{end}}">
+  </label>
+  <label>Liczba pokoi
+    <input name="rooms" inputmode="numeric" type="number" min="1" max="20" step="1" value="{{if .Filters.Rooms}}{{.Filters.Rooms}}{{end}}">
+  </label>
+</div>
+{{end}}

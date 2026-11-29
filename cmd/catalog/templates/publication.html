@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Publikacja {{.ExternalID}} · {{.SourceID}}</title>
+  <link rel="stylesheet" href="/static/catalog.css">
+</head>
+<body>
+  <main class="catalog">
+    <p><a href="/mieszkania/{{.CardID}}">Wróć do karty mieszkania</a></p>
+    <header>
+      <p class="context">Dane demonstracyjne</p>
+      <h1>Publikacja {{.ExternalID}}</h1>
+      <p class="market">{{.SourceID}} · {{if .Active}}Aktywna{{else}}Wycofana{{end}}</p>
+    </header>
+    <article class="property">
+      <h2>Warszawa, {{.District}}</h2>
+      <p class="price">{{price .PriceGrosz}}</p>
+      <dl class="facts">
+        <div><dt>Powierzchnia</dt><dd>{{area .AreaCM2}}</dd></div>
+        <div><dt>Liczba pokoi</dt><dd>{{.Rooms}}</dd></div>
+      </dl>
+    </article>
+  </main>
+</body>
+</html>
